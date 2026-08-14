@@ -2,7 +2,7 @@ import requests
 import json
 
 OLLAMA_URL = "http://host.docker.internal:11434/api/generate"
-MODEL = "llama3.1:8b-instruct-q4_K_M"
+MODEL = "qwen2.5:7b"
 
 def build_prompt(criteria, analysis):
     return f"""You are an experienced electric guitar teacher reviewing a student's practice recording.

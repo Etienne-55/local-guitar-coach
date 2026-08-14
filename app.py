@@ -1,9 +1,13 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 import os, json, tempfile
 from audio_analysis import analyze
 from ollama_client import generate_report
 
 app = Flask(__name__)
+
+@app.route("/", methods=["GET"])
+def index():
+    return render_template("index.html")
 
 @app.route("/health", methods=["GET"])
 def health():
