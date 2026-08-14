@@ -1,7 +1,7 @@
 import requests
 import json
 
-OLLAMA_URL = "http://host.docker.internal:11434/api/generate"
+OLLAMA_URL = "http://ollama:11434/api/generate"
 MODEL = "qwen2.5:7b"
 
 def build_prompt(criteria, analysis):

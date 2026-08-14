@@ -1,7 +1,56 @@
 services:
+  ollama:
+    image: ollama/ollama:latest
+    networks:
+      - app_network
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-setup:
+    image: ollama/ollama:latest
+    networks:
+      - app_network
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "Checking if model is already installed..."
+        if ollama list | grep -q "qwen2.5:7b"; then
+          echo "Model already installed, skipping..."
+          exit 0
+        fi
+        echo "Installing model (this may take a few minutes on first run)..."
+        ollama pull qwen2.5:7b
+        echo "✓ Model ready!"
+    depends_on:
+      - ollama
+    restart: "no"
+
   guitar-feedback:
     build: .
+    networks:
+      - app_network
     ports:
       - "5001:5001"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    depends_on:
+      - ollama
+      - ollama-setup
+
+networks:
+  app_network:
+
+volumes:
+  ollama_data:
